@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maya Baby AI – Admin</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b0b1a;color:#eef0ff;font-family:Inter,system-ui,sans-serif;padding:20px;background-image:radial-gradient(600px 400px at 15% 5%,#7c5cff44,transparent),radial-gradient(500px 400px at 90% 90%,#ff4fd844,transparent)}
+h1{margin:0 0 4px;background:linear-gradient(90deg,#7c5cff,#ff4fd8,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aa0c8;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px}
+.card b{font-size:30px;display:block}.card span{color:#9aa0c8;font-size:13px}
+.tw{overflow-x:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+th{color:#9aa0c8;font-weight:600}
+button,a.b{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;text-decoration:none;font-size:13px}
+.off{color:#ff8a8a}.ok{color:#7ee787}
+</style></head><body>
+<h1>🛠️ Admin Dashboard</h1><div class="sub">Maya Baby AI · Created by Mr OM PRAKASH · <a class="b" href="/">← Website</a></div>
+<div class="cards"><div class="card"><b id="su">–</b><span>Total users</span></div><div class="card"><b id="sc">–</b><span>Saved chats</span></div><div class="card"><b id="sr">–</b><span>AI requests (total)</span></div><div class="card"><b id="sl">–</b><span>Daily limit / user</span></div></div>
+<div class="tw"><table><thead><tr><th>Naam</th><th>Email</th><th>Role</th><th>Aaj</th><th>Total</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+const $=i=>document.getElementById(i);
+async function j(u,o){const r=await fetch(u,Object.assign({credentials:"same-origin"},o));if(r.status===401||r.status===403){location.href="/";throw 0}return r.json()}
+async function load(){
+  const s=await j("/api/admin/stats");$("su").textContent=s.users;$("sc").textContent=s.chats;$("sr").textContent=s.requests;$("sl").textContent=s.dailyLimit;
+  const {users}=await j("/api/admin/users");const tb=$("tb");tb.textContent="";
+  users.forEach(u=>{const tr=document.createElement("tr");
+    [u.name,u.email,u.role,u.count||0,u.total||0,new Date(u.createdAt).toLocaleDateString("en-IN")].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});
+    const st=document.createElement("td");st.textContent=u.disabled?"⛔ Disabled":"✅ Active";st.className=u.disabled?"off":"ok";tr.append(st);
+    const ac=document.createElement("td");const b=document.createElement("button");b.textContent=u.disabled?"Enable":"Disable";b.onclick=async()=>{await j("/api/admin/users/"+u._id+"/toggle",{method:"POST"});load()};ac.append(b);tr.append(ac);tb.append(tr)})
+}
+load();
+</script></body></html>
